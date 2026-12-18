@@ -114,4 +114,21 @@ $('showCorrections').onclick=()=>switchFindingView(false);
 $('showFalsePositives').onclick=()=>switchFindingView(true);
 syncFindingView();
 const params=new URLSearchParams(location.search);for(const k of keys)if(params.has(k)){const v=params.get(k);if(k==='q'||[...$(k).options].some(o=>o.value===v))$(k).value=v}for(const k of keys)$(k).addEventListener(k==='q'?'input':'change',()=>{page=1;update()});$('reset').onclick=()=>{for(const k of keys)$(k).value=k==='sort'?'new':k==='mode'?'timeline':'';page=1;update()};$('prev').onclick=()=>{page--;render()};$('next').onclick=()=>{page++;render()};document.querySelectorAll('[data-chart]').forEach(b=>b.onclick=()=>{chart=b.dataset.chart;aggregate()});update();
+
+fetch('confirmed-corrections.json',{cache:'no-store'})
+  .then(response=>response.ok?response.json():{})
+  .then(dates=>{
+    if(!dates||typeof dates!=='object'||Array.isArray(dates))return;
+    let changed=false;
+    for(const row of D.rows){
+      const date=dates[row.id];
+      if(!falsePositiveReasons.has(row.id)&&typeof date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(date)&&!row.improvementDate){
+        row.improvementDate=date;
+        changed=true;
+      }
+    }
+    if(changed)update();
+  })
+  .catch(()=>{});
+
 </script></body></html>
